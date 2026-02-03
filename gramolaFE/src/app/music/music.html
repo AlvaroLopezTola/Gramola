@@ -1,0 +1,156 @@
+<div class="music">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Gramola</p>
+      <h1>Sesión de música</h1>
+      <p class="lede">Gestiona dispositivos, playlists y cola en un solo panel.</p>
+    </div>
+    <div class="quick-actions" *ngIf="token">
+      <button class="btn ghost" (click)="getDevices()">Sincronizar</button>
+      <button class="btn" id="btn-search" (click)="searchTracks()">Buscar ahora</button>
+      <button class="btn danger" (click)="logout()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <ng-container *ngIf="token; else noToken">
+    <section class="grid">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Dispositivos</p>
+            <h3>Spotify Connect</h3>
+          </div>
+          <button class="btn ghost" type="button" (click)="getDevices()">Recargar</button>
+        </div>
+        <div class="list">
+          <div class="row" *ngFor="let device of devices">
+            <div class="dot" [class.active]="device.is_active"></div>
+            <div class="row-text">
+              <div class="title">{{ device.name }}</div>
+              <div class="meta">{{ device.type }} · {{ device.id }}</div>
+            </div>
+            <span class="pill" *ngIf="device.is_active">Activo</span>
+          </div>
+        </div>
+        <div class="error" *ngIf="deviceError">{{ deviceError }}</div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Playlists</p>
+            <h3>Tu biblioteca</h3>
+          </div>
+          <button class="btn ghost" type="button" (click)="getPlaylists()">Recargar</button>
+        </div>
+        <div class="list playlist-list">
+          <div class="playlist-row" *ngFor="let pl of playlists" (click)="playPlaylist(pl)">
+            <img *ngIf="pl.images && pl.images.length" [src]="pl.images[0].url" alt="Carátula playlist" class="playlist-cover" />
+            <div class="row-text">
+              <div class="title">{{ pl.name }}</div>
+              <div class="meta">{{ pl.tracks?.total }} pistas</div>
+            </div>
+          </div>
+        </div>
+        <div class="error" *ngIf="playlistError">{{ playlistError }}</div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Reproducción</p>
+            <h3>Playlist actual</h3>
+          </div>
+          <button class="btn ghost" type="button" (click)="getCurrentPlayList()">Refrescar</button>
+        </div>
+        <div class="list">
+          <div class="row">
+            <div class="row-text">
+              <div class="title" *ngIf="currentPlaylist; else noCtx">{{ currentPlaylist?.type }} · {{ currentPlaylist?.uri }}</div>
+              <ng-template #noCtx>
+                <div class="title muted">No hay playlist en reproducción</div>
+              </ng-template>
+              <div class="meta" *ngIf="currentlyPlaying">Reproduciendo: {{ currentlyPlaying?.name }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="error" *ngIf="currentPlaylistError">{{ currentPlaylistError }}</div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Cola</p>
+            <h3>Pistas siguientes</h3>
+          </div>
+          <button class="btn ghost" type="button" (click)="getQueue()">Recargar</button>
+        </div>
+        <div class="list queue-list">
+          <div class="queue-row" *ngFor="let q of queue">
+            <img *ngIf="q.album?.images && q.album.images.length" [src]="q.album.images[0].url" alt="Carátula canción" class="song-cover" />
+            <div class="row-text">
+              <div class="title">{{ q?.name }}</div>
+              <div class="meta">{{ formatArtists(q) }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="error" *ngIf="playlistError">{{ playlistError }}</div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Cola de clientes</p>
+            <h3>{{ barName || 'Gramola' }} (BD)</h3>
+          </div>
+          <button class="btn ghost" type="button" (click)="loadClientQueue()">Recargar</button>
+          <!-- El botón de reproducir siguiente pagada se elimina, la reproducción es automática -->
+        </div>
+        <div class="list">
+          <div class="row" *ngFor="let item of clientQueue">
+            <div class="row-text">
+              <div class="title">{{ item.trackName }}</div>
+              <div class="meta">{{ item.artist }} · {{ item.status }}</div>
+            </div>
+          </div>
+          <div class="muted" *ngIf="clientQueue && clientQueue.length === 0">Sin canciones en cola</div>
+        </div>
+        <div class="error" *ngIf="clientQueueError">{{ clientQueueError }}</div>
+      </article>
+
+      <article class="card search-card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Buscador</p>
+            <h3>Encuentra canciones</h3>
+          </div>
+          <button class="btn" type="button" (click)="searchTracks()">Buscar</button>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Título</span>
+            <input type="text" id="search-title" [(ngModel)]="title" placeholder="Por la Rueda" />
+          </label>
+          <label class="field">
+            <span>Artista</span>
+            <input type="text" id="search-artist" [(ngModel)]="artist" placeholder="LP" />
+          </label>
+        </div>
+        <div class="list search-list" id="search-results">
+          <div class="search-row search-result-item" *ngFor="let t of tracks; let i = index" [id]="'search-result-' + i">
+            <img *ngIf="t.album?.images && t.album.images.length" [src]="t.album.images[0].url" alt="Carátula canción" class="song-cover" />
+            <div class="row-text">
+              <div class="title">{{ t.name }}</div>
+              <div class="meta">{{ formatArtists(t) }} · {{ t.album?.name }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="error" *ngIf="songError">{{ songError }}</div>
+      </article>
+    </section>
+  </ng-container>
+
+  <ng-template #noToken>
+    <div class="empty">No hay token de Spotify. Serás redirigido a Login.</div>
+  </ng-template>
+</div>

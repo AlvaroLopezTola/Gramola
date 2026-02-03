@@ -1,0 +1,128 @@
+/* empty */
+	display: flex;
+	justify-content: center;
+}
+
+.auth-card {
+	width: 100%;
+	max-width: 480px;
+}
+
+.auth-card form button[disabled] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+
+.auth-page {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 100vh;
+	background: none;
+}
+
+.auth-card {
+	width: 100%;
+	max-width: 420px;
+	background: var(--surface, #fff);
+	border-radius: 18px;
+	box-shadow: 0 8px 32px rgba(37, 99, 235, 0.10), 0 1.5px 6px rgba(0,0,0,0.04);
+	border: 1.5px solid var(--border, #e2e8f0);
+	padding: 32px 24px 18px 24px;
+	margin: 40px auto;
+}
+
+.hero-title {
+	text-align: center;
+	color: var(--primary, #2563eb);
+	margin-bottom: 18px;
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: -1px;
+}
+
+.hero-lede {
+	text-align: center;
+	color: var(--muted, #64748b);
+	margin-bottom: 18px;
+	font-size: 1.1rem;
+}
+
+.field-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.field label,
+.field span {
+	font-weight: 600;
+	color: var(--muted, #64748b);
+	font-size: 1rem;
+}
+
+.field input {
+	width: 100%;
+	padding: 12px 10px;
+	border: 1.5px solid var(--border, #e2e8f0);
+	border-radius: 8px;
+	font-size: 1rem;
+	background: var(--surface-muted, #f8fafc);
+	margin-bottom: 2px;
+	transition: border 0.2s;
+}
+
+.field input:focus {
+	outline: none;
+	border-color: var(--primary, #2563eb);
+	background: #fff;
+}
+
+.btn-primary {
+	width: 100%;
+	margin-top: 18px;
+	padding: 13px 0;
+	background: linear-gradient(120deg, var(--primary, #2563eb), var(--primary-2, #7c3aed));
+	color: #fff;
+	border: none;
+	border-radius: 8px;
+	font-size: 1.1rem;
+	font-weight: 700;
+	cursor: pointer;
+	box-shadow: 0 4px 16px rgba(37, 99, 235, 0.10);
+	transition: background 0.2s, transform 0.1s;
+}
+
+.btn-primary:hover {
+	background: linear-gradient(120deg, var(--primary-2, #7c3aed), var(--primary, #2563eb));
+	transform: translateY(-2px) scale(1.01);
+}
+
+.login-footer, .register-footer {
+	margin-top: 18px;
+	text-align: center;
+	font-size: 0.98rem;
+	color: var(--muted, #64748b);
+}
+.login-footer a, .register-footer a {
+	color: var(--primary, #2563eb);
+	text-decoration: underline;
+	margin-left: 4px;
+	font-weight: 600;
+	transition: color 0.2s;
+}
+.login-footer a:hover, .register-footer a:hover {
+	color: var(--primary-2, #7c3aed);
+}
+
+@media (max-width: 600px) {
+	.auth-card {
+		padding: 18px 6vw 10px 6vw;
+		max-width: 98vw;
+		border-radius: 10px;
+	}
+	.hero-title {
+		font-size: 1.3rem;
+	}
+}

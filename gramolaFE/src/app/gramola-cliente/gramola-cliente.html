@@ -1,0 +1,141 @@
+<div class="gramola-cliente">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Gramola Virtual</p>
+      <h1>{{ barId }}</h1>
+      <p class="lede">Busca tu canción favorita y añádela a la cola</p>
+    </div>
+  </header>
+
+  <div class="main-flex">
+    <section class="search-section">
+          <section class="spotify-queue-section">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <p class="eyebrow">Cola real de Spotify</p>
+                  <h3>Canciones en cola</h3>
+                </div>
+                <button class="btn ghost" type="button" (click)="loadSpotifyQueue()">Recargar</button>
+              </div>
+              <div class="error" *ngIf="spotifyQueueError">{{ spotifyQueueError }}</div>
+              <div class="list queue-list">
+                <div class="queue-row" *ngFor="let q of spotifyQueue">
+                  <img *ngIf="q.album?.images?.[1]?.url" [src]="q.album.images[1].url" alt="Carátula" class="album-cover" style="width:48px;height:48px;margin-right:12px;border-radius:6px;object-fit:cover;vertical-align:middle;">
+                  <span style="font-weight:600;">{{ q?.name || q?.title || 'Sin título' }}</span>
+                  <span class="muted" style="margin-left:8px;">{{ formatArtists(q) }}</span>
+                </div>
+                <div class="muted" *ngIf="spotifyQueue && spotifyQueue.length === 0">Sin canciones en cola</div>
+              </div>
+            </div>
+          </section>
+        <!-- Resultados de búsqueda -->
+        <section class="results-section" *ngIf="searchResults.length > 0">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <p class="eyebrow">Resultados</p>
+                <h3>{{ searchResults.length }} canciones encontradas</h3>
+              </div>
+            </div>
+            <div class="results-list">
+              <div class="result-item" *ngFor="let track of searchResults">
+                <img 
+                  *ngIf="track.album?.images?.[2]?.url" 
+                  [src]="track.album.images[2].url" 
+                  alt="Album cover"
+                  class="album-cover" />
+                <div class="track-info">
+                  <div class="track-name">{{ track.name }}</div>
+                  <div class="track-artist">{{ formatArtists(track) }}</div>
+                  <div class="track-album">{{ track.album?.name }}</div>
+                </div>
+                <button class="btn-add" (click)="selectSong(track)">
+                  Añadir a cola
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Buscador</p>
+            <h3>Encuentra tu canción</h3>
+          </div>
+          <button class="btn" type="button" (click)="searchSongs()" [disabled]="isSearching">
+            {{ isSearching ? 'Buscando...' : 'Buscar' }}
+          </button>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Título de la canción</span>
+            <input 
+              type="text" 
+              [(ngModel)]="searchTitle" 
+              placeholder="Ej: Bohemian Rhapsody"
+              (keyup.enter)="searchSongs()" />
+          </label>
+          <label class="field">
+            <span>Artista</span>
+            <input 
+              type="text" 
+              [(ngModel)]="searchArtist" 
+              placeholder="Ej: Queen"
+              (keyup.enter)="searchSongs()" />
+          </label>
+        </div>
+        <div class="error" *ngIf="searchError">{{ searchError }}</div>
+      </div>
+    </section>
+
+
+  <!-- Modal de pago -->
+  <div class="modal-overlay" *ngIf="selectedSong && !paymentSuccess" (click)="cancelPayment()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Confirmar pago</h3>
+        <button class="close-btn" (click)="cancelPayment()">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="song-details">
+          <img 
+            *ngIf="selectedSong.album?.images?.[1]?.url" 
+            [src]="selectedSong.album.images[1].url" 
+            alt="Album cover"
+            class="modal-album-cover" />
+          <div>
+            <div class="modal-track-name">{{ selectedSong.name }}</div>
+            <div class="modal-track-artist">{{ formatArtists(selectedSong) }}</div>
+          </div>
+        </div>
+
+        <div class="price-info">
+          <span>Precio:</span>
+          <span class="price">{{ songPrice || '0.50' }} €</span>
+        </div>
+
+        <p class="payment-note">La canción se añadirá a la cola y sonará después de la actual</p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn ghost" (click)="cancelPayment()" [disabled]="isProcessingPayment">
+          Cancelar
+        </button>
+        <button class="btn" (click)="confirmPayment()" [disabled]="isProcessingPayment">
+          {{ isProcessingPayment ? 'Procesando...' : 'Confirmar pago' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de éxito -->
+  <div class="modal-overlay success" *ngIf="paymentSuccess">
+    <div class="modal-content">
+      <div class="success-icon">✓</div>
+      <h3>¡Canción añadida!</h3>
+      <p>Tu canción se ha añadido a la cola correctamente</p>
+    </div>
+  </div>
+</div>

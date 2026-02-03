@@ -1,0 +1,34 @@
+<div class="register-form">
+    <h2>Registro de Bar</h2>
+    
+    <label for="bar">Nombre del Bar:</label>
+    <input type="text" [(ngModel)]="bar" name="bar" placeholder="Ej: Bar La Gramola" required>
+
+    <label for="email">Email:</label>
+    <input type="email" [(ngModel)]="email" name="email" placeholder="tu@email.com" required>
+
+    <label for="password">Contraseña:</label>
+    <input type="password" [(ngModel)]="pwd1" name="password" placeholder="Mínimo 8 caracteres" required>
+
+    <label for="confirmPassword">Confirmar Contraseña:</label>
+    <input type="password" [(ngModel)]="pwd2" name="confirmPassword" placeholder="Repite tu contraseña" required>
+
+    <label for="clientId">Spotify Client ID:</label>
+    <input type="text" [(ngModel)]="clientId" name="clientId" placeholder="Client ID de Spotify" required>
+
+    <label for="clientSecret">Spotify Client Secret:</label>
+    <input type="password" [(ngModel)]="clientSecret" name="clientSecret" placeholder="Client Secret de Spotify" required>
+
+    <label for="subscriptionType">Tipo de suscripción:</label>
+    <select [(ngModel)]="subscriptionType" name="subscriptionType" required>
+        <option value="monthly">Mensual</option>
+        <option value="annual">Anual</option>
+    </select>
+
+    <button (click)="registrar()">Registrar Bar</button>
+
+<div class="register-footer">
+    <span>¿Ya estás registrado?</span>
+    <a href="" (click)="goToLogin($event)">Inicia sesión</a>
+</div>
+
